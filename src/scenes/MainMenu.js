@@ -13,14 +13,22 @@ export class MainMenu extends Scene
         super('MainMenu');
     }
 
-    init()
+    init(data)
     {
+        // Al volver de la escena Config no se repite la intro (música y espera de los botones)
+        this.desdeConfig = Boolean(data && data.desdeConfig);
+
+        // Phaser guarda estos datos y los reutiliza si luego se hace scene.start('MainMenu')
+        // sin datos (p. ej. tras el game over): se borran para que esa vez sí suene la intro
+        this.sys.settings.data = {};
+
         Settings.setPuntos(0);
         Settings.setNivel(1);
-        Settings.setVidas(3);
+        // Vidas y cruceta táctil según la escena Config
+        Settings.setVidas(Settings.getVidasIniciales());
         Settings.setGameOver(false);
         Settings.setFantasmasScary(false);
-        Settings.setBotonesYcruceta(false);
+        Settings.setBotonesYcruceta(Settings.isCrucetaAlEmpezar());
         Settings.setFantasmasBonusInc(0);
         Settings.setVidaExtraConseguida(false);
 
@@ -36,8 +44,7 @@ export class MainMenu extends Scene
 
     create ()
     {
-        const aparecerBoton = 4000;
-        this.sonido_intermision = this.sound.add('sonidoPacmanIntermision');
+        const aparecerBoton = this.desdeConfig ? 0 : 4000;
 
         this.add.image(0, 0, 'fondo').setOrigin(0, 0);
         this.jugador.create(Settings.pacmanPregame.iniX * Settings.tileXY.x, Settings.pacmanPregame.iniY * Settings.tileXY.y);
@@ -70,7 +77,11 @@ export class MainMenu extends Scene
                     'game', [coorXY[0], Math.floor(this.sys.game.config.height / 1.5)]
                 );
 
-                this.botonsettings.create('game');
+                // Abre la pantalla de configuración (antes empezaba la partida)
+                this.botonsettings.create('Config');
+
+                // Enter también empieza la partida (desde que aparece el botón)
+                this.input.keyboard.on('keydown-ENTER', this.empezar_con_enter, this);
 
                 particulas(
                     coorXY[0], coorXY[2] + 50,
@@ -93,16 +104,31 @@ export class MainMenu extends Scene
         this.events.once('shutdown', () =>
         {
             this.input.keyboard.off('keydown', this.detectar_cheat, this);
+            this.input.keyboard.off('keydown-ENTER', this.empezar_con_enter, this);
         });
 
         // Si el cheat ya estaba activo (volvemos al menú), lo recordamos
         if (Settings.isInvulnerable()) this.mostrar_cheat_activado(false);
 
+        // Al volver de Config no se vuelve a tocar: la de la primera vez puede seguir
+        // sonando (los sonidos son globales) y se solaparían
+        if (this.desdeConfig) return;
+
+        this.sonido_intermision = this.sound.add('sonidoPacmanIntermision');
         this.sonido_intermision.play();
         this.sonido_intermision.volume = 0.5;
 
         // Se destruye al terminar para no acumular sonidos en cada vuelta al menú
         this.sonido_intermision.once('complete', sonido => sonido.destroy());
+    }
+
+    empezar_con_enter(event)
+    {
+        // Si se mantiene pulsado Enter (p. ej. al volver de Config con 'Back'),
+        // la repetición automática de la tecla no debe empezar la partida
+        if (event.repeat) return;
+
+        this.scene.start('game');
     }
 
     detectar_cheat(event)

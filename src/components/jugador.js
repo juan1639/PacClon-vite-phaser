@@ -156,7 +156,10 @@ export class JugadorDies
 // ================================================================================
 export class JugadorShowVidas
 {
+    // Iconos que caben con la separación normal (64 px) en la barra de marcadores
     static MAX_ICONOS = 4;
+    // Separación cuando hay más (4 vidas iniciales + 1 extra = 5 iconos)
+    static SEPARACION_JUNTOS = 44;
 
     constructor(scene, args)
     {
@@ -168,15 +171,20 @@ export class JugadorShowVidas
     {
         const { left, top } = this.args;
 
-        // Siempre 4 iconos (3 vidas iniciales + 1 extra); refrescar() muestra los que tocan
+        // Un icono por vida inicial (escena Config: 3 o 4) + 1 de la vida extra;
+        // refrescar() muestra los que tocan. Con más de MAX_ICONOS no caben
+        // en la barra de marcadores y se juntan (se solapan un poco).
+        const totalIconos = Settings.getVidasIniciales() + 1;
+        const separacion = totalIconos > JugadorShowVidas.MAX_ICONOS ? JugadorShowVidas.SEPARACION_JUNTOS : Settings.tileXY.x;
+
         this.jugadorshowvidas = this.relatedScene.physics.add.group(
         {
             key: ['pacman'],
-            frameQuantity: JugadorShowVidas.MAX_ICONOS,
+            frameQuantity: totalIconos,
             setXY: {
                 x: left,
                 y: top,
-                stepX: Settings.tileXY.x
+                stepX: separacion
             },
             frame: 4
         });

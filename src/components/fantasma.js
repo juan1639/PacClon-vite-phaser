@@ -36,6 +36,16 @@ export class Fantasma
     static PASO_EXTRA_NIVEL_3 = 4;   // niveles 3-4: ~5 px/frame
     static PASO_EXTRA_NIVEL_5 = 3;   // nivel 5 en adelante: ~5,3 px/frame
 
+    // Dificultad (escena Config). Difícil: paso extra desde el nivel 1
+    // (niveles 1-2, 3-4 y 5+). Normal usa los valores de arriba.
+    static PASO_EXTRA_DIFICIL = [4, 3, 2];   // ~5 / ~5,3 / 6 px/frame
+
+    // Milisegundos que se suman (o restan) a la duración del modo scary, y su mínimo
+    static SCARY_DIFICULTAD = {
+        normal: { extra: 0, minimo: 2500 },
+        dificil: { extra: -2000, minimo: 2000 }
+    };
+
     // Algunos ptos del Laberinto donde los fantasmas pueden cambiar de direccion
     static ptosClave = [
         [4, 1], [14, 1],
@@ -219,6 +229,14 @@ export class Fantasma
     static frames_paso_extra()
     {
         const nivel = Settings.getNivel();
+        if (Settings.getDificultad() === 'dificil')
+        {
+            const [nivel1, nivel3, nivel5] = Fantasma.PASO_EXTRA_DIFICIL;
+
+            if (nivel >= 5) return nivel5;
+            if (nivel >= 3) return nivel3;
+            return nivel1;
+        }
 
         if (nivel >= 5) return Fantasma.PASO_EXTRA_NIVEL_5;
         if (nivel >= 3) return Fantasma.PASO_EXTRA_NIVEL_3;
@@ -286,10 +304,12 @@ export class Fantasma
 
     duracion_scary()
     {
-        // Nivel 1: 8100 ms (como antes); baja 450 ms por nivel hasta un mínimo de 2500 ms
-        let duracion = Settings.getFantasmasScaryDuracion() - 900 - (Settings.getNivel() - 1) * 450;
+        // Normal: nivel 1 = 8100 ms (como antes); baja 450 ms por nivel hasta un mínimo de 2500 ms.
+        // Difícil resta tiempo y tiene otro mínimo (SCARY_DIFICULTAD).
+        const { extra, minimo } = Fantasma.SCARY_DIFICULTAD[Settings.getDificultad()];
+        let duracion = Settings.getFantasmasScaryDuracion() - 900 - (Settings.getNivel() - 1) * 450 + extra;
 
-        if (duracion < 2500) return 2500;
+        if (duracion < minimo) return minimo;
         return duracion;
     }
 

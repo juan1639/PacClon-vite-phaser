@@ -12,6 +12,8 @@ Clon de Pac-Man hecho con Phaser 3.90 y Vite 5, en JavaScript (módulos ES, sin 
 - `index.html` carga `src/main.js` como módulo y define una CSP en un `<meta>`. Phaser se empaqueta desde npm (`phaser ^3.90.0`).
 - `src/main.js` crea el `Phaser.Game`: 800x550, `Phaser.AUTO`, física arcade (`debug: false`), escala FIT centrada.
   Orden de escenas: `Boot` → `Preloader` → `MainMenu` → `Game` → `Congratulations`.
+  El botón Settings de `MainMenu` abre `Config` (clave `'Config'`), que vuelve con `scene.start('MainMenu', { desdeConfig: true })`:
+  así el menú no repite la intro (música y espera de 4 s de los botones).
   `Pausa` (clave `'Pausa'`) va la última en la lista para dibujarse encima: `Game.pausar()` la lanza con `scene.launch` y pausa `Game`.
 - `src/scenes/`: las escenas. `settings.js` **no es una escena**: es la clase `Settings` con el estado y la configuración en propiedades estáticas.
 - `src/components/`: una clase por elemento del juego (`jugador.js`, `fantasma.js`, `laberinto.js`, `puntitos.js`, `cerezas.js`, `marcador.js`, botones, cruceta táctil, `Textos.js`...).
@@ -29,6 +31,12 @@ Clon de Pac-Man hecho con Phaser 3.90 y Vite 5, en JavaScript (módulos ES, sin 
 - **Estado global en `Settings`:** puntos, vidas, nivel, récord, modo scary, pausas, etc. son estáticos y compartidos entre escenas.
   Se reinician en `MainMenu.init()` (partida nueva) y `Game.init()` (cada nivel). **Cualquier estado nuevo debe reiniciarse también ahí.**
   Excepción: `Settings.vidaExtra` (una vida extra a los 10 000 puntos, una vez por partida) solo se reinicia en `MainMenu.init()`.
+- **Opciones de `Config`** (preferencias guardadas en `localStorage` con claves `pacclon-vite-phaser.*`; no se reinician por partida):
+  `vidasIniciales` (3 o 4) y `crucetaAlEmpezar` se aplican en `MainMenu.init()`; `dificultad` (`'normal'`, `'dificil'`)
+  la usan `Fantasma.frames_paso_extra()` y `Fantasma.duracion_scary()` (`PASO_EXTRA_DIFICIL`, `SCARY_DIFICULTAD`). Normal = comportamiento original.
+  El sonido de `Config` es el mismo `Settings.silencio` del altavoz. Con 4 vidas, `JugadorShowVidas` junta los iconos para que quepan (4 + la extra).
+  **Ojo:** Phaser reutiliza los datos del último `scene.start()` si el siguiente no pasa datos; por eso `MainMenu.init()` borra `sys.settings.data`
+  (si no, tras visitar `Config`, la vuelta desde el game over se saltaba la intro).
   Los puntos se suman y luego se llama a `actualizar_puntos(scene)` (`functions.js`), que actualiza el marcador y da la vida extra.
 - **Modo scary** (al comer un puntito gordo): lo controla `Game` con timers de escena (`iniciar_modo_scary`, `fin_modo_scary`, `parar_timers_scary`).
   Usar siempre `this.time.delayedCall` / timelines de escena, nunca `setTimeout`, para que se cancelen al cambiar de escena.
@@ -45,7 +53,7 @@ Clon de Pac-Man hecho con Phaser 3.90 y Vite 5, en JavaScript (módulos ES, sin 
 
 ## Gotchas
 - **Las claves de escena no siempre coinciden con el nombre de la clase:** `Game` usa la clave `'game'` y `Congratulations` usa `'congratulations'`
-  (`Boot`, `Preloader` y `MainMenu` sí coinciden). `scene.start()` usa la clave.
+  (`Boot`, `Preloader`, `MainMenu`, `Config` y `Pausa` sí coinciden). `scene.start()` usa la clave.
 - Respeta el nombre y las mayúsculas de los ficheros (`Congratulations.js`, `Textos.js`, `settings.js`...): en GitHub Actions (Linux) los imports distinguen mayúsculas y minúsculas, aunque en Windows funcione.
 - Phaser se carga solo desde npm y Vite lo separa en su propio chunk (`manualChunks`). No hay `phaser.min.js` local.
 - `index.html` tiene una CSP (`Content-Security-Policy`) porque GitHub Pages no permite cabeceras propias. Si añades scripts, estilos, fuentes o peticiones externas, amplía la directiva correspondiente. `localStorage` no necesita cambios en la CSP.
@@ -55,8 +63,10 @@ Clon de Pac-Man hecho con Phaser 3.90 y Vite 5, en JavaScript (módulos ES, sin 
 
 ## Controles
 - Teclado: flechas para moverse; P para pausar y reanudar (no funciona en el game over).
+  En `MainMenu`, Enter empieza la partida (igual que el botón; funciona desde que aparece el botón).
 - Altavoz abajo a la derecha (en la cámara de controles) para silenciar el sonido; se recuerda al recargar.
 - Táctil: el icono del gamepad muestra la cruceta en pantalla. El juego debe seguir funcionando con teclado **y** con controles táctiles.
+- Pantalla `Config`: clic o toque en una opción para cambiarla; con teclado, flechas arriba/abajo para elegir, izquierda/derecha o Enter para cambiar y Esc para volver.
 - La escena `Boot` pide tocar o hacer clic para empezar (desbloquea el audio en el navegador).
 - Cheat de invulnerabilidad: en `MainMenu`, la secuencia J-O-N llama a `Settings.setInvulnerable(true)`.
   `overlapJugadorFantasmas` la respeta salvo en modo scary (para poder comer fantasmas). Dura hasta recargar la página.

@@ -31,6 +31,31 @@ function leer_silencio()
     }
 }
 
+// Opciones de la pantalla de configuración (escena Config), guardadas en el navegador.
+// Si el valor guardado no es uno de los válidos, se usa el valor por defecto.
+const CLAVE_VIDAS_INICIALES = 'pacclon-vite-phaser.vidasIniciales';
+const CLAVE_DIFICULTAD = 'pacclon-vite-phaser.dificultad';
+const CLAVE_CRUCETA_AL_EMPEZAR = 'pacclon-vite-phaser.crucetaAlEmpezar';
+
+function leer_opcion(clave, validos, porDefecto)
+{
+    try
+    {
+        const guardado = localStorage.getItem(clave);
+        if (validos.includes(guardado)) return guardado;
+    } catch (e) {}
+
+    return porDefecto;
+}
+
+function guardar_opcion(clave, valor)
+{
+    try
+    {
+        localStorage.setItem(clave, String(valor));
+    } catch (e) {}
+}
+
 export class Settings
 {
     static screen = {
@@ -111,6 +136,12 @@ export class Settings
 
     // Cheat (J-O-N en la pantalla de título): los fantasmas no matan
     static invulnerable = false;
+
+    // Preferencias de la escena Config (se guardan en localStorage; no se reinician por partida).
+    // Se aplican al empezar partida en MainMenu.init() y, la dificultad, en Fantasma.
+    static vidasIniciales = parseInt(leer_opcion(CLAVE_VIDAS_INICIALES, ['3', '4'], '3'), 10);
+    static dificultad = leer_opcion(CLAVE_DIFICULTAD, ['normal', 'dificil'], 'normal');
+    static crucetaAlEmpezar = leer_opcion(CLAVE_CRUCETA_AL_EMPEZAR, ['0', '1'], '0') === '1';
 
     static coorCruceta = {
         xx: 60,
@@ -223,6 +254,21 @@ export class Settings
         return Settings.botonesYcruceta;
     }
 
+    static getVidasIniciales()
+    {
+        return Settings.vidasIniciales;
+    }
+
+    static getDificultad()
+    {
+        return Settings.dificultad;
+    }
+
+    static isCrucetaAlEmpezar()
+    {
+        return Settings.crucetaAlEmpezar;
+    }
+
     static getCerezasIniXY()
     {
         return Settings.cerezasIniXY;
@@ -328,5 +374,24 @@ export class Settings
     static setInvulnerable(bool)
     {
         Settings.invulnerable = bool;
+    }
+
+    static setVidasIniciales(vidas)
+    {
+        Settings.vidasIniciales = vidas;
+        guardar_opcion(CLAVE_VIDAS_INICIALES, vidas);
+    }
+
+    // 'normal' | 'dificil'
+    static setDificultad(dificultad)
+    {
+        Settings.dificultad = dificultad;
+        guardar_opcion(CLAVE_DIFICULTAD, dificultad);
+    }
+
+    static setCrucetaAlEmpezar(bool)
+    {
+        Settings.crucetaAlEmpezar = bool;
+        guardar_opcion(CLAVE_CRUCETA_AL_EMPEZAR, bool ? '1' : '0');
     }
 }
