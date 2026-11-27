@@ -49,6 +49,7 @@ Clon de Pac-Man hecho con Phaser 3.90 y Vite 5, en JavaScript (módulos ES, sin 
 - Respeta el nombre y las mayúsculas de los ficheros (`Congratulations.js`, `Textos.js`, `settings.js`...): en GitHub Actions (Linux) los imports distinguen mayúsculas y minúsculas, aunque en Windows funcione.
 - Phaser se carga solo desde npm y Vite lo separa en su propio chunk (`manualChunks`). No hay `phaser.min.js` local.
 - `index.html` tiene una CSP (`Content-Security-Policy`) porque GitHub Pages no permite cabeceras propias. Si añades scripts, estilos, fuentes o peticiones externas, amplía la directiva correspondiente. `localStorage` no necesita cambios en la CSP.
+  En Vercel la misma CSP se envía también como cabecera HTTP desde `vercel.json`: **si cambias la CSP, cámbiala en los dos sitios** (si no coinciden, el navegador aplica las dos y bloquea lo que falte en cualquiera).
 - Las animaciones se crean con claves globales (`anim${index}${i}`, `le-ri-up-do`...) y se comparten entre escenas: si recreas una, haz antes `anims.remove(clave)` como en `Fantasma.create()`.
 - `vite/config.prod.mjs` usa `minify: 'terser'` (por eso `terser` está en devDependencies) e incluye el plugin `phasermsg` heredado de la plantilla.
 
