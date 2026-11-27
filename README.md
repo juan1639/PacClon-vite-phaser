@@ -2,7 +2,8 @@
 
 Recreación del juego clásico arcade Pacman de 1980, usando la librería Phaser.
 
-https://juan1639.github.io/PacClon-vite-phaser
+- GitHub Pages: https://juan1639.github.io/PacClon-vite-phaser
+- Vercel: https://pac-clon-vite-phaser.vercel.app/
 
 <img src="./miniatura-pacClon-phaser-pre.png"/>
 
@@ -34,8 +35,10 @@ This template has been updated for:
 
 ## Controls
 
-- **Keyboard:** arrow keys to move, and the on-screen fullscreen button.
+- **Keyboard:** arrow keys to move, `P` to pause and resume (not on the game over screen). On the title screen, `Enter` starts a new game (same as the start button).
 - **Touch:** tap the gamepad icon to show the on-screen D-pad, then use it to move.
+- **Buttons:** fullscreen button in the score bar, and a speaker at the bottom right to mute or unmute the sound (remembered after reloading).
+- **Settings:** the Settings button on the title screen opens the settings screen: starting lives (3 or 4), difficulty (Normal or Hard), sound on/off, and whether the touch D-pad is shown from the start. Click or tap an option to change it; with the keyboard, use up/down to choose, left/right or `Enter` to change, and `Esc` to go back. Settings are saved in the browser.
 - **Cheat:** on the title screen, type `J`, `O`, `N` in a row (keyboard only) to become invulnerable: ghosts pass through Pac-Man. It stays active until the page is reloaded.
 
 ## Writing Code
@@ -101,6 +104,19 @@ When you issue the `npm run build` command, all static assets are automatically 
 The site is served at https://juan1639.github.io/PacClon-vite-phaser/
 
 Pushing to `main` is all you need: the workflow builds and deploys by itself. There is no `gh-pages` branch anymore — the old `npm run deploy` script was removed.
+
+### Vercel (automatic)
+
+The repo is imported in Vercel, which builds and deploys on every push to `main` (pushes to other branches get their own preview URL).
+
+- Framework Preset: **Vite**
+- Install Command: default
+- Build Command: `npm run build`
+- Output Directory: `dist`
+
+`vercel.json` sends the same Content-Security-Policy as the `<meta>` tag in `index.html`, as an HTTP header. If you change the CSP, change it in both places.
+
+The site is served at https://pac-clon-vite-phaser.vercel.app/
 
 ### itch.io
 
